@@ -10,6 +10,7 @@ general:
 server:
   secret_key: "ultrasecretkeyforsearxng"
   bind_address: "0.0.0.0"
+  limiter: false
 
 search:
   safe_search: 0
@@ -18,9 +19,6 @@ search:
   formats:
     - html
     - json
-
-# Disables the built-in bot rate limiter as specified in your setup
-limiter: false
 
 # Fallback engine structure
 engines:
