@@ -1,6 +1,12 @@
 # SearXNG Configuration File
+#
+# Notes:
+# - secret_key is provided via the SEARXNG_SECRET environment variable (see .env),
+#   not hardcoded here.
+# - Engines that are hard-blocked from this network (HTTP 403 / CAPTCHA / 429)
+#   or fail to register are disabled to avoid empty results and log spam.
+#   Re-enable any of them by setting `disabled: false` if your network/IP differs.
 
-# CHANGE THIS TO TRUE so your formats aren't overwritten by internal rules!
 use_default_settings: true
 
 general:
@@ -8,28 +14,45 @@ general:
   instance_name: "SearXNG"
 
 server:
-  secret_key: "ultrasecretkeyforsearxng"
   bind_address: "0.0.0.0"
   limiter: false
 
 search:
   safe_search: 0
-  autocomplete: "duckduckgo"
-  # This will now successfully apply
+  # duckduckgo autocomplete is CAPTCHA-blocked from this network
+  autocomplete: "wikipedia"
   formats:
     - html
     - json
 
-# Fallback engine structure
+# Engines disabled: blocked from this egress IP (403/429/CAPTCHA), broken,
+# or failing to register at startup:
 engines:
-  - name: google
-    engine: google
-    shortcut: go
-    timeout: 3.0
-    disabled: false
-
-  - name: duckduckgo
-    engine: duckduckgo
-    shortcut: ddg
-    timeout: 3.0
-    disabled: false
+  - name: google            # HTTP 403 "unusual traffic" from this IP
+    disabled: true
+  - name: google news       # HTTP 403
+    disabled: true
+  - name: google videos     # HTTP 403
+    disabled: true
+  - name: google scholar    # redirect loop / crash
+    disabled: true
+  - name: duckduckgo        # CAPTCHA (text results); images/videos/news still work
+    disabled: true
+  - name: brave             # HTTP 429
+    disabled: true
+  - name: brave.images      # HTTP 429
+    disabled: true
+  - name: brave.videos      # HTTP 429
+    disabled: true
+  - name: brave.news        # HTTP 429
+    disabled: true
+  - name: startpage         # CAPTCHA
+    disabled: true
+  - name: startpage news    # CAPTCHA
+    disabled: true
+  - name: startpage images  # CAPTCHA
+    disabled: true
+  - name: ahmia             # fails to register at startup (onion engine)
+    inactive: true
+  - name: torch             # fails to register at startup (onion engine)
+    inactive: true

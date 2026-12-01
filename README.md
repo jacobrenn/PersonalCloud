@@ -67,6 +67,7 @@ All services are exposed directly on their respective ports. Ensure your firewal
 | `RUSTFS_SECRET_KEY` | Secret key for RustFS authentication. |
 | `LITELLM_MASTER_KEY` | The master key used to authenticate requests to the LiteLLM proxy. |
 | `DEVPI_PASSWORD` | Administrative password for the DevPi server. |
+| `SEARXNG_SECRET` | Secret key for SearXNG sessions (generate with `openssl rand -hex 32`). |
 
 ### Service Settings
 - **SearXNG**: Settings can be modified in `/searxng/settings.yml`.
