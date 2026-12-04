@@ -1,0 +1,6 @@
+# Flake quarantine registry — see docs/runbook/flake-policy.md
+# Each entry MUST have: test_id, owner, expires (ISO date, <= created + 30d),
+# issue, reason, created (ISO date). Missing/invalid fields fail the audit.
+# This file is tracked; do not put secrets or production endpoints here.
+# Currently empty — no tests are quarantined.
+entries: []
