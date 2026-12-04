@@ -95,3 +95,6 @@ docker compose logs -f gitea
 ### Backups
 Data is stored in Docker volumes. To back up your data, you can archive the volume directories or use `docker run` to create a tarball of the volume contents.
 Check `docker volume ls` to see the active volumes.
+
+### Flake quarantine and rerun policy
+Flaky tests, quarantine criteria, expiry, ownership, and merge impact are documented in [`docs/runbook/flake-policy.md`](docs/runbook/flake-policy.md). The quarantine registry lives at [`.ci/quarantine.yml`](.ci/quarantine.yml) and is validated by `python3 tools/quarantine_check.py` (Python 3.8+, stdlib only).
