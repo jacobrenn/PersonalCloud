@@ -73,6 +73,19 @@ All services are exposed directly on their respective ports. Ensure your firewal
 - **SearXNG**: Settings can be modified in `/searxng/settings.yml`.
 - **LiteLLM**: API configurations are managed in `/litellm/config.yaml`.
 
+### Pinned dependencies
+
+Container images are pinned — see `docs/DEPENDENCIES.md` for the full inventory,
+the digests, and how to refresh them. To list what the stack will run:
+
+```bash
+docker compose config --images
+```
+
+> Note: `docker.gitea.com/gitea` and `jonasal/devpi-server` are not yet digest-pinned
+> (registry unreachable at pinning time); see `docs/DEPENDENCIES.md` for the remaining
+> `TODO(pin)` items.
+
 ## 🛠️ Maintenance & Operations
 
 ### Updating the Stack

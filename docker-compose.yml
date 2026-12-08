@@ -2,6 +2,9 @@ services:
 
   # GITEA SERVICES
   gitea:
+    # TODO(pin): registry docker.gitea.com was unreachable from the build host;
+    # pin to an immutable tag + @sha256:<digest> (e.g. via
+    # `docker buildx imagetools inspect docker.gitea.com/gitea:<tag>`) once registry access exists.
     image: docker.gitea.com/gitea:latest
     restart: unless-stopped
     dns:
@@ -29,7 +32,9 @@ services:
       - gitea_db
 
   gitea_db:
-    image: docker.io/library/postgres:17
+    # Pinned to the latest 17.x release tag (17.12, 2026-12). TODO(pin): append
+    # @sha256:<digest> verified with `docker buildx imagetools inspect` on a host with registry access.
+    image: docker.io/library/postgres:17.12
     restart: unless-stopped
     environment:
       - POSTGRES_USER=${GITEA_DB_USER}
@@ -38,11 +43,12 @@ services:
     networks:
       - gitea
     volumes:
-      - gitea_db:/var/lib/postgresql/18/data
+      # postgres:17 PGDATA (was /var/lib/postgresql/18/data, which never matched this image)
+      - gitea_db:/var/lib/postgresql/data
 
   # RUSTFS SERVICES
   rustfs:
-    image: rustfs/rustfs:latest
+    image: ghcr.io/rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
     restart: unless-stopped
     dns:
       - 192.168.1.1
@@ -67,7 +73,9 @@ services:
         condition: service_completed_successfully
 
   rustfs-init:
-    image: alpine:latest
+    # Pinned to the current 3.25.0 release tag (docker-library/official-images, 2026-12).
+    # TODO(pin): append @sha256:<digest> once registry access is available.
+    image: docker.io/library/alpine:3.25.0
     user: "0:0"
     networks:
       - rustfs
@@ -77,7 +85,7 @@ services:
 
   # SEARXNG SERVICES
   searxng:
-    image: docker.io/searxng/searxng:latest
+    image: ghcr.io/searxng/searxng:2026.12.6-410179429@sha256:649ac027b32c7175cd21f7dfb52d2aac208a4366d8fdb5df9861320b8c377581
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -87,13 +95,17 @@ services:
     dns:
       - 192.168.1.1
       - 1.1.1.1
+    networks:
+      - searxng
     volumes:
-      - ./searxng:/etc/searxng:rw
+      # Mount the settings file, not a directory over /etc/searxng
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
       - searxng_data:/var/cache/searxng/
 
   # LITELLM SERVICES
   litellm:
-    image: ghcr.io/berriai/litellm:main-latest
+    # v1.112.3 == what main-latest/latest currently resolves to (same package version 1718381924)
+    image: ghcr.io/berriai/litellm:v1.112.3@sha256:316c6ca078b508527a05db43293262aef49b13b1e018259c7628bfc9f5c25799
     restart: unless-stopped
     dns:
       - 192.168.1.1
@@ -113,7 +125,8 @@ services:
         condition: service_healthy
 
   litellm_db:
-    image: docker.io/library/postgres:17
+    # Same pin as gitea_db (postgres 17.12)
+    image: docker.io/library/postgres:17.12
     restart: unless-stopped
     environment:
       - POSTGRES_USER=${LITELLM_DB_USER}
@@ -124,12 +137,14 @@ services:
     networks:
       - litellm
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U litellm -d litellm"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
   devpi:
+    # TODO(pin): registry digest unavailable from the build host; pin with
+    # `docker buildx imagetools inspect jonasal/devpi-server:<tag>` once registry access exists.
     image: jonasal/devpi-server:latest
     restart: unless-stopped
     dns:
@@ -147,8 +162,9 @@ services:
 networks:
   gitea:
   rustfs:
+  searxng:
   litellm:
-  
+
 volumes:
   gitea:
   gitea_db:
